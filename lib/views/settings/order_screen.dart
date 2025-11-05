@@ -650,10 +650,10 @@ class _OrderScreenState extends State<OrderScreen> {
                         children: [
                           Text(
                             'Đơn hàng #${index + 1}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
-                              color: Colors.black87,
+                              color: Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87,
                               letterSpacing: 0.2,
                             ),
                           ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../view_models/theme_view_model.dart';
 
 class BookingHeader extends StatelessWidget {
   final VoidCallback onBack;
@@ -7,15 +9,23 @@ class BookingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF7FD957),
-            const Color(0xFF7FD957).withOpacity(0.85),
-          ],
+          colors: isDarkMode
+              ? [
+                  const Color(0xFF7FD957),
+                  const Color(0xFF7FD957).withOpacity(0.85),
+                ]
+              : [
+                  const Color(0xFF7FD957),
+                  const Color(0xFF7FD957).withOpacity(0.85),
+                ],
         ),
         boxShadow: [
           BoxShadow(
@@ -31,10 +41,10 @@ class BookingHeader extends StatelessWidget {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withOpacity(isDarkMode ? 0.2 : 0.25),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withOpacity(isDarkMode ? 0.25 : 0.3),
                   width: 1,
                 ),
               ),

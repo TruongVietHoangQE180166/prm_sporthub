@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../view_models/theme_view_model.dart';
 
 class CustomConfirmationModal extends StatelessWidget {
   final String title;
@@ -28,6 +30,9 @@ class CustomConfirmationModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -37,11 +42,15 @@ class CustomConfirmationModal extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 400),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDarkMode
+              ? const Color(0xFF2A2A2A)
+              : Colors.white,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: isDarkMode
+                  ? Colors.black.withOpacity(0.3)
+                  : Colors.black.withOpacity(0.1),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -72,10 +81,12 @@ class CustomConfirmationModal extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: isDarkMode
+                          ? Colors.white
+                          : Colors.black87,
                     ),
                   ),
                 ),
@@ -85,10 +96,12 @@ class CustomConfirmationModal extends StatelessWidget {
             // Message
             Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 height: 1.5,
-                color: Colors.black54,
+                color: isDarkMode
+                    ? Colors.white70
+                    : Colors.black54,
               ),
             ),
             const SizedBox(height: 20),
@@ -105,17 +118,23 @@ class CustomConfirmationModal extends StatelessWidget {
                     onPressed: onCancel,
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      side: const BorderSide(color: Colors.grey),
+                      side: BorderSide(
+                        color: isDarkMode
+                            ? Colors.white24
+                            : Colors.grey,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     child: Text(
                       cancelButtonText,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey,
+                        color: isDarkMode
+                            ? Colors.white70
+                            : Colors.grey,
                       ),
                     ),
                   ),

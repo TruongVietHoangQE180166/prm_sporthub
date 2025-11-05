@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../models/payment_model.dart';
 import '../../view_models/order_status_view_model.dart';
+import '../../view_models/theme_view_model.dart';
 import '../custom_confirmation_dialog.dart';
 import '../../views/main/main_screen.dart';
 
@@ -104,10 +106,15 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return WillPopScope(
       onWillPop: () async => _paymentCompleted || _paymentCancelled,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F9FA),
+        backgroundColor: isDarkMode
+            ? const Color(0xFF121212)
+            : const Color(0xFFF8F9FA),
         body: SafeArea(
           child: Column(
             children: [
@@ -122,10 +129,14 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: isDarkMode
+                                ? const Color(0xFF1E1E1E)
+                                : Colors.white,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.03),
+                                color: isDarkMode
+                                    ? Colors.black.withOpacity(0.3)
+                                    : Colors.black.withOpacity(0.03),
                                 blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
@@ -139,12 +150,14 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                 color: Color(0xFF7FD957),
                               ),
                               const SizedBox(height: 12),
-                              const Text(
+                              Text(
                                 'Quét mã QR để thanh toán',
                                 style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.black87,
+                                  color: isDarkMode
+                                      ? Colors.white
+                                      : Colors.black87,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -152,7 +165,9 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                 'Mã đơn hàng: ${widget.payment.ordersId}',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: Colors.grey[600],
+                                  color: isDarkMode
+                                      ? Colors.white70
+                                      : Colors.grey[600],
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -171,11 +186,15 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(24),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: isDarkMode
+                                      ? const Color(0xFF1E1E1E)
+                                      : Colors.white,
                                   borderRadius: BorderRadius.circular(24),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.06),
+                                      color: isDarkMode
+                                          ? Colors.black.withOpacity(0.3)
+                                          : Colors.black.withOpacity(0.06),
                                       blurRadius: 20,
                                       offset: const Offset(0, 4),
                                     ),
@@ -187,15 +206,21 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                     Container(
                                       padding: const EdgeInsets.all(16),
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: isDarkMode
+                                            ? const Color(0xFF2A2A2A)
+                                            : Colors.white,
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
-                                          color: Colors.grey[200]!,
+                                          color: isDarkMode
+                                              ? Colors.grey[600]!
+                                              : Colors.grey[200]!,
                                           width: 2,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withOpacity(0.04),
+                                            color: isDarkMode
+                                                ? Colors.black.withOpacity(0.2)
+                                                : Colors.black.withOpacity(0.04),
                                             blurRadius: 8,
                                             offset: const Offset(0, 2),
                                           ),
@@ -211,7 +236,9 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                           : Icon(
                                               Icons.qr_code_rounded,
                                               size: 200,
-                                              color: Colors.grey[300],
+                                              color: isDarkMode
+                                                  ? Colors.grey[600]
+                                                  : Colors.grey[300],
                                             ),
                                     ),
                                     const SizedBox(height: 24),
@@ -256,11 +283,15 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(20),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: isDarkMode
+                                      ? const Color(0xFF1E1E1E)
+                                      : Colors.white,
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.04),
+                                      color: isDarkMode
+                                          ? Colors.black.withOpacity(0.3)
+                                          : Colors.black.withOpacity(0.04),
                                       blurRadius: 12,
                                       offset: const Offset(0, 2),
                                     ),
@@ -284,12 +315,14 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                           ),
                                         ),
                                         const SizedBox(width: 12),
-                                        const Text(
+                                        Text(
                                           'Hướng dẫn thanh toán',
                                           style: TextStyle(
                                             fontSize: 18,
                                             fontWeight: FontWeight.bold,
-                                            color: Colors.black87,
+                                            color: isDarkMode
+                                                ? Colors.white
+                                                : Colors.black87,
                                           ),
                                         ),
                                       ],
@@ -298,19 +331,23 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                                     _buildInstructionStep(
                                       '1',
                                       'Mở ứng dụng ngân hàng của bạn',
+                                      isDarkMode: isDarkMode,
                                     ),
                                     _buildInstructionStep(
                                       '2',
                                       'Chọn chức năng quét mã QR',
+                                      isDarkMode: isDarkMode,
                                     ),
                                     _buildInstructionStep(
                                       '3',
                                       'Quét mã QR bên trên',
+                                      isDarkMode: isDarkMode,
                                     ),
                                     _buildInstructionStep(
                                       '4',
                                       'Xác nhận thanh toán',
                                       isLast: true,
+                                      isDarkMode: isDarkMode,
                                     ),
                                   ],
                                 ),
@@ -343,7 +380,7 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
     );
   }
 
-  Widget _buildInstructionStep(String number, String text, {bool isLast = false}) {
+  Widget _buildInstructionStep(String number, String text, {bool isLast = false, required bool isDarkMode}) {
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
       child: Row(
@@ -373,9 +410,9 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  color: Colors.black87,
+                  color: isDarkMode ? Colors.white : Colors.black87,
                   height: 1.4,
                 ),
               ),
@@ -772,13 +809,20 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
   }
 
   Widget _buildActionButton() {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode
+            ? const Color(0xFF1E1E1E)
+            : Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: isDarkMode
+                ? Colors.black.withOpacity(0.3)
+                : Colors.black.withOpacity(0.08),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),

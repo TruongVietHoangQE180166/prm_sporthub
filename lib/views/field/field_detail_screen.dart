@@ -17,8 +17,11 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: isDarkMode ? theme.colorScheme.surface : Colors.grey[50],
       body: SafeArea(
         child: Column(
           children: [
@@ -28,14 +31,19 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    const Color(0xFF7FD957),
-                    const Color(0xFF7FD957).withOpacity(0.85),
-                  ],
+                  colors: isDarkMode
+                    ? [
+                        theme.colorScheme.primary,
+                        theme.colorScheme.primary.withOpacity(0.85),
+                      ]
+                    : [
+                        const Color(0xFF7FD957),
+                        const Color(0xFF7FD957).withOpacity(0.85),
+                      ],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF7FD957).withOpacity(0.3),
+                    color: (isDarkMode ? theme.colorScheme.primary : const Color(0xFF7FD957)).withOpacity(0.3),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -110,10 +118,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                               Expanded(
                                 child: Text(
                                   widget.field.fieldName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 26,
                                     fontWeight: FontWeight.w800,
-                                    color: Colors.black87,
+                                    color: isDarkMode ? theme.colorScheme.onSurface : Colors.black87,
                                     height: 1.2,
                                   ),
                                 ),
@@ -123,10 +131,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
-                                    colors: [
-                                      Colors.amber.shade400,
-                                      Colors.amber.shade600,
-                                    ],
+                                    colors: isDarkMode
+                                      ? [Colors.amber.shade600, Colors.amber.shade800]
+                                      : [Colors.amber.shade400, Colors.amber.shade600],
                                   ),
                                   borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
@@ -160,11 +167,11 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: theme.colorScheme.surfaceContainer,
                               borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
+                                  color: isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.04),
                                   blurRadius: 10,
                                   offset: const Offset(0, 2),
                                 ),
@@ -175,22 +182,22 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF7FD957).withOpacity(0.1),
+                                    color: theme.colorScheme.primary.withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.location_on_rounded,
                                     size: 20,
-                                    color: Color(0xFF7FD957),
+                                    color: theme.colorScheme.primary,
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     widget.field.location,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
-                                      color: Colors.black87,
+                                      color: isDarkMode ? theme.colorScheme.onSurface : Colors.black87,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -200,17 +207,17 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           ),
                           const SizedBox(height: 24),
                           // Description section
-                          _SectionTitle(icon: Icons.description_rounded, title: 'Mô tả'),
+                          _SectionTitle(icon: Icons.description_rounded, title: 'Mô tả', isDarkMode: isDarkMode, theme: theme),
                           const SizedBox(height: 12),
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: theme.colorScheme.surfaceContainer,
                               borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
+                                  color: isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.04),
                                   blurRadius: 10,
                                   offset: const Offset(0, 2),
                                 ),
@@ -218,9 +225,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                             ),
                             child: Text(
                               widget.field.description,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.black87,
+                                color: isDarkMode ? theme.colorScheme.onSurface : Colors.black87,
                                 height: 1.6,
                               ),
                             ),
@@ -234,6 +241,8 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                   icon: Icons.access_time_rounded,
                                   title: 'Giờ hoạt động',
                                   content: '${widget.field.openTime} - ${widget.field.closeTime}',
+                                  isDarkMode: isDarkMode,
+                                  theme: theme,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -242,6 +251,8 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                   icon: Icons.event_available_rounded,
                                   title: 'Lượt đặt',
                                   content: '${widget.field.totalBookings} lượt',
+                                  isDarkMode: isDarkMode,
+                                  theme: theme,
                                 ),
                               ),
                             ],
@@ -249,22 +260,27 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           const SizedBox(height: 12),
                           const SizedBox(height: 24),
                           // Pricing with modern design
-                          _SectionTitle(icon: Icons.payments_rounded, title: 'Bảng giá'),
+                          _SectionTitle(icon: Icons.payments_rounded, title: 'Bảng giá', isDarkMode: isDarkMode, theme: theme),
                           const SizedBox(height: 12),
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [
-                                  const Color(0xFF7FD957),
-                                  const Color(0xFF7FD957).withOpacity(0.8),
-                                ],
+                                colors: isDarkMode
+                                  ? [
+                                      theme.colorScheme.primary,
+                                      theme.colorScheme.primary.withOpacity(0.8),
+                                    ]
+                                  : [
+                                      const Color(0xFF7FD957),
+                                      const Color(0xFF7FD957).withOpacity(0.8),
+                                    ],
                               ),
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF7FD957).withOpacity(0.3),
+                                  color: (isDarkMode ? theme.colorScheme.primary : const Color(0xFF7FD957)).withOpacity(0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -303,16 +319,16 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           ),
                           const SizedBox(height: 24),
                           // Owner information with modern card
-                          _SectionTitle(icon: Icons.person_rounded, title: 'Thông tin chủ sân'),
+                          _SectionTitle(icon: Icons.person_rounded, title: 'Thông tin chủ sân', isDarkMode: isDarkMode, theme: theme),
                           const SizedBox(height: 12),
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: theme.colorScheme.surfaceContainer,
                               borderRadius: BorderRadius.circular(14),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
+                                  color: isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.04),
                                   blurRadius: 10,
                                   offset: const Offset(0, 2),
                                 ),
@@ -325,7 +341,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFF7FD957).withOpacity(0.3),
+                                        color: theme.colorScheme.primary.withOpacity(0.3),
                                         blurRadius: 8,
                                         offset: const Offset(0, 2),
                                       ),
@@ -336,9 +352,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                     backgroundImage: widget.field.avatar != null 
                                         ? NetworkImage(widget.field.avatar!) 
                                         : null,
-                                    backgroundColor: const Color(0xFF7FD957),
+                                    backgroundColor: theme.colorScheme.primary,
                                     child: widget.field.avatar == null
-                                        ? const Icon(Icons.person_rounded, color: Colors.white, size: 28)
+                                        ? Icon(Icons.person_rounded, color: Colors.white, size: 28)
                                         : null,
                                   ),
                                 ),
@@ -349,10 +365,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                     children: [
                                       Text(
                                         widget.field.ownerName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
-                                          color: Colors.black87,
+                                          color: isDarkMode ? theme.colorScheme.onSurface : Colors.black87,
                                         ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
@@ -362,16 +378,16 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                           Icon(
                                             Icons.phone_rounded,
                                             size: 16,
-                                            color: Colors.grey[600],
+                                            color: theme.colorScheme.onSurfaceVariant,
                                           ),
                                           const SizedBox(width: 6),
                                           Text(
                                             widget.field.numberPhone ?? 'Chưa cập nhật',
                                             style: TextStyle(
                                               fontSize: 14,
-                                              color: widget.field.numberPhone != null 
-                                                  ? Colors.grey[700]
-                                                  : Colors.grey[400],
+                                              color: widget.field.numberPhone != null
+                                                  ? (isDarkMode ? theme.colorScheme.onSurfaceVariant : Colors.grey[700])
+                                                  : (isDarkMode ? theme.colorScheme.onSurfaceVariant.withOpacity(0.5) : Colors.grey[400]),
                                               fontWeight: FontWeight.w500,
                                             ),
                                           ),
@@ -385,18 +401,18 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           ),
                           const SizedBox(height: 24),
                           // Small fields section
-                          _SectionTitle(icon: Icons.grid_view_rounded, title: 'Chọn sân con'),
+                          _SectionTitle(icon: Icons.grid_view_rounded, title: 'Chọn sân con', isDarkMode: isDarkMode, theme: theme),
                           const SizedBox(height: 12),
                           if (widget.field.smallFieldResponses.isEmpty)
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: theme.colorScheme.surfaceContainer,
                                 borderRadius: BorderRadius.circular(14),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.04),
+                                    color: isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.04),
                                     blurRadius: 10,
                                     offset: const Offset(0, 2),
                                   ),
@@ -407,14 +423,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                   Icon(
                                     Icons.sports_soccer_rounded,
                                     size: 48,
-                                    color: Colors.grey[300],
+                                    color: isDarkMode ? theme.colorScheme.onSurfaceVariant.withOpacity(0.3) : Colors.grey[300],
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
                                     'Hiện chưa có sân con nào',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: Colors.grey[500],
+                                      color: isDarkMode ? theme.colorScheme.onSurfaceVariant.withOpacity(0.7) : Colors.grey[500],
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -450,27 +466,32 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                     decoration: BoxDecoration(
                                       gradient: isSelected
                                           ? LinearGradient(
-                                              colors: [
-                                                const Color(0xFF7FD957),
-                                                const Color(0xFF7FD957).withOpacity(0.8),
-                                              ],
+                                              colors: isDarkMode
+                                                ? [
+                                                    theme.colorScheme.primary,
+                                                    theme.colorScheme.primary.withOpacity(0.8),
+                                                  ]
+                                                : [
+                                                    const Color(0xFF7FD957),
+                                                    const Color(0xFF7FD957).withOpacity(0.8),
+                                                  ],
                                               begin: Alignment.topLeft,
                                               end: Alignment.bottomRight,
                                             )
                                           : null,
-                                      color: isSelected ? null : Colors.white,
+                                      color: isSelected ? null : theme.colorScheme.surfaceContainer,
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: isSelected 
-                                            ? const Color(0xFF7FD957)
-                                            : Colors.grey.shade200,
+                                        color: isSelected
+                                            ? theme.colorScheme.primary
+                                            : (isDarkMode ? theme.colorScheme.outlineVariant : Colors.grey.shade200),
                                         width: isSelected ? 2 : 1.5,
                                       ),
                                       boxShadow: [
                                         BoxShadow(
                                           color: isSelected
-                                              ? const Color(0xFF7FD957).withOpacity(0.3)
-                                              : Colors.black.withOpacity(0.04),
+                                              ? theme.colorScheme.primary.withOpacity(0.3)
+                                              : (isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.04)),
                                           blurRadius: isSelected ? 12 : 8,
                                           offset: Offset(0, isSelected ? 4 : 2),
                                         ),
@@ -481,7 +502,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                       children: [
                                         Icon(
                                           Icons.sports_soccer_rounded,
-                                          color: isSelected ? Colors.white : const Color(0xFF7FD957),
+                                          color: isSelected ? Colors.white : theme.colorScheme.primary,
                                           size: 28,
                                         ),
                                         const SizedBox(height: 8),
@@ -492,7 +513,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700,
-                                              color: isSelected ? Colors.white : Colors.black87,
+                                              color: isSelected ? Colors.white : (isDarkMode ? theme.colorScheme.onSurface : Colors.black87),
                                             ),
                                             textAlign: TextAlign.center,
                                             maxLines: 1,
@@ -503,9 +524,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                           decoration: BoxDecoration(
-                                            color: isSelected 
+                                            color: isSelected
                                                 ? Colors.white.withOpacity(0.25)
-                                                : const Color(0xFF7FD957).withOpacity(0.15),
+                                                : theme.colorScheme.primary.withOpacity(0.15),
                                             borderRadius: BorderRadius.circular(8),
                                           ),
                                           child: Row(
@@ -514,14 +535,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                               Icon(
                                                 Icons.people_rounded,
                                                 size: 12,
-                                                color: isSelected ? Colors.white : const Color(0xFF7FD957),
+                                                color: isSelected ? Colors.white : theme.colorScheme.primary,
                                               ),
                                               const SizedBox(width: 4),
                                               Text(
                                                 '${smallField.capacity}',
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: isSelected ? Colors.white : const Color(0xFF7FD957),
+                                                  color: isSelected ? Colors.white : theme.colorScheme.primary,
                                                   fontWeight: FontWeight.w700,
                                                 ),
                                               ),
@@ -546,10 +567,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.colorScheme.surfaceContainer,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.05),
                     blurRadius: 10,
                     offset: const Offset(0, -3),
                   ),
@@ -574,11 +595,11 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                             );
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7FD957),
-                      disabledBackgroundColor: Colors.grey[300],
+                      backgroundColor: theme.colorScheme.primary,
+                      disabledBackgroundColor: isDarkMode ? theme.colorScheme.onSurfaceVariant.withOpacity(0.3) : Colors.grey[300],
                       foregroundColor: Colors.white,
                       elevation: _selectedSmallFieldId == null ? 0 : 4,
-                      shadowColor: const Color(0xFF7FD957).withOpacity(0.4),
+                      shadowColor: theme.colorScheme.primary.withOpacity(0.4),
                       padding: const EdgeInsets.symmetric(vertical: 18),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -640,8 +661,15 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
 class _SectionTitle extends StatelessWidget {
   final IconData icon;
   final String title;
+  final bool isDarkMode;
+  final ThemeData theme;
 
-  const _SectionTitle({required this.icon, required this.title});
+  const _SectionTitle({
+    required this.icon,
+    required this.title,
+    required this.isDarkMode,
+    required this.theme
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -650,22 +678,22 @@ class _SectionTitle extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF7FD957).withOpacity(0.15),
+            color: theme.colorScheme.primary.withOpacity(0.15),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
             icon,
             size: 20,
-            color: const Color(0xFF7FD957),
+            color: theme.colorScheme.primary,
           ),
         ),
         const SizedBox(width: 12),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: isDarkMode ? theme.colorScheme.onSurface : Colors.black87,
           ),
         ),
       ],
@@ -678,11 +706,15 @@ class _InfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String content;
+  final bool isDarkMode;
+  final ThemeData theme;
 
   const _InfoCard({
     required this.icon,
     required this.title,
     required this.content,
+    required this.isDarkMode,
+    required this.theme,
   });
 
   @override
@@ -690,11 +722,11 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: isDarkMode ? theme.colorScheme.onSurface.withOpacity(0.05) : Colors.black.withOpacity(0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -706,13 +738,13 @@ class _InfoCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF7FD957).withOpacity(0.1),
+              color: theme.colorScheme.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               icon,
               size: 18,
-              color: const Color(0xFF7FD957),
+              color: theme.colorScheme.primary,
             ),
           ),
           const SizedBox(height: 10),
@@ -720,16 +752,16 @@ class _InfoCard extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey[600],
+              color: isDarkMode ? theme.colorScheme.onSurfaceVariant : Colors.grey[600],
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             content,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.black87,
+              color: isDarkMode ? theme.colorScheme.onSurface : Colors.black87,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -784,6 +816,9 @@ class _FieldImageCarouselState extends State<_FieldImageCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDarkMode = theme.brightness == Brightness.dark;
+    
     // Full-width carousel without padding
     if (widget.images.isEmpty) {
       return Container(
@@ -791,14 +826,19 @@ class _FieldImageCarouselState extends State<_FieldImageCarousel> {
         width: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              const Color(0xFF7FD957),
-              const Color(0xFF7FD957).withOpacity(0.8),
-            ],
+            colors: isDarkMode
+              ? [
+                  theme.colorScheme.primary,
+                  theme.colorScheme.primary.withOpacity(0.8),
+                ]
+              : [
+                  const Color(0xFF7FD957),
+                  const Color(0xFF7FD957).withOpacity(0.8),
+                ],
           ),
           // Remove borderRadius to make it connect with header
         ),
-        child: const Center(
+        child: Center(
           child: Icon(
             Icons.sports_soccer_rounded,
             size: 72,
@@ -832,13 +872,18 @@ class _FieldImageCarouselState extends State<_FieldImageCarousel> {
                   return Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF7FD957),
-                          const Color(0xFF7FD957).withOpacity(0.8),
-                        ],
+                        colors: isDarkMode
+                          ? [
+                              theme.colorScheme.primary,
+                              theme.colorScheme.primary.withOpacity(0.8),
+                            ]
+                          : [
+                              const Color(0xFF7FD957),
+                              const Color(0xFF7FD957).withOpacity(0.8),
+                            ],
                       ),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Icon(
                         Icons.sports_soccer_rounded,
                         size: 72,

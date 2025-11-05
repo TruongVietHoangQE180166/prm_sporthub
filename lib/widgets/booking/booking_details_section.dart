@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../view_models/theme_view_model.dart';
 
 class BookingDetailsSection extends StatelessWidget {
   final List<DateTime> selectedTimeSlots;
@@ -14,20 +16,23 @@ class BookingDetailsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Chi tiết đặt sân',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
         const SizedBox(height: 16),
         // Grouped booking details by date
-        ..._buildBookingDetailsByDate(),
+        ..._buildBookingDetailsByDate(isDarkMode),
       ],
     );
   }
@@ -54,7 +59,7 @@ class BookingDetailsSection extends StatelessWidget {
     return groupedSlots;
   }
 
-  List<Widget> _buildBookingDetailsByDate() {
+  List<Widget> _buildBookingDetailsByDate(bool isDarkMode) {
     final groupedSlots = _groupTimeSlotsByDate();
     final sortedDates = groupedSlots.keys.toList()
       ..sort((a, b) => a.compareTo(b));
@@ -73,10 +78,10 @@ class BookingDetailsSection extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 formatDateTime(date),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black87,
+                  color: isDarkMode ? Colors.white : Colors.black87,
                 ),
               ),
             ),
@@ -84,12 +89,14 @@ class BookingDetailsSection extends StatelessWidget {
               icon: Icons.access_time_rounded,
               label: 'Giờ',
               value: formatTimeRange(slots),
+              isDarkMode: isDarkMode,
             ),
             const SizedBox(height: 12),
             _buildDetailRow(
               icon: Icons.hourglass_bottom_rounded,
               label: 'Thời lượng',
               value: '${slots.length} giờ',
+              isDarkMode: isDarkMode,
             ),
           ],
         ),
@@ -108,6 +115,7 @@ class BookingDetailsSection extends StatelessWidget {
     required IconData icon,
     required String label,
     required String value,
+    required bool isDarkMode,
   }) {
     return Row(
       children: [
@@ -127,19 +135,19 @@ class BookingDetailsSection extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.black87,
+              color: isDarkMode ? Colors.white70 : Colors.black87,
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: isDarkMode ? Colors.white : Colors.black87,
           ),
         ),
       ],

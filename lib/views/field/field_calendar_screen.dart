@@ -4,6 +4,7 @@ import 'dart:async';
 import '../../models/field_model.dart';
 import '../../models/booking_model.dart';
 import '../../view_models/booking_view_model.dart';
+import '../../view_models/theme_view_model.dart';
 import '../booking/verify_booking_screen.dart';
 
 class FieldCalendarScreen extends StatefulWidget {
@@ -179,10 +180,10 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
   }
 
   // Get the color for a time slot based on its status
-  Color _getTimeSlotColor(DateTime date, int hour, bool isAvailable) {
+  Color _getTimeSlotColor(DateTime date, int hour, bool isAvailable, bool isDarkMode) {
     if (!isAvailable) {
       // Outside business hours - red
-      return Colors.red[100]!;
+      return isDarkMode ? Colors.red[800]! : Colors.red[100]!;
     }
     
     final booking = _getBookingForTimeSlot(date, hour);
@@ -191,25 +192,25 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
       switch (booking.status) {
         case 'PENDING':
           // Pending - yellow
-          return Colors.yellow[200]!;
+          return isDarkMode ? Colors.yellow[600]! : Colors.yellow[200]!;
         case 'CONFIRMED':
           // Complete - blue
-          return Colors.blue[200]!;
+          return isDarkMode ? Colors.blue[600]! : Colors.blue[200]!;
         default:
           // Other status - use default available color
-          return Colors.white;
+          return isDarkMode ? const Color(0xFF2A2A2A) : Colors.white;
       }
     }
     
     // No booking - available
-    return Colors.white;
+    return isDarkMode ? const Color(0xFF2A2A2A) : Colors.white;
   }
 
   // Get the border color for a time slot
-  Color _getTimeSlotBorderColor(DateTime date, int hour, bool isAvailable) {
+  Color _getTimeSlotBorderColor(DateTime date, int hour, bool isAvailable, bool isDarkMode) {
     if (!isAvailable) {
       // Outside business hours - darker red
-      return Colors.red[200]!;
+      return isDarkMode ? Colors.red[600]! : Colors.red[200]!;
     }
     
     final booking = _getBookingForTimeSlot(date, hour);
@@ -218,18 +219,18 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
       switch (booking.status) {
         case 'PENDING':
           // Pending - yellow border
-          return Colors.yellow[400]!;
+          return isDarkMode ? Colors.yellow[400]! : Colors.yellow[400]!;
         case 'COMPLETE':
           // Complete - blue border
-          return Colors.blue[400]!;
+          return isDarkMode ? Colors.blue[400]! : Colors.blue[400]!;
         default:
           // Other status - use default border color
-          return Colors.grey[300]!;
+          return isDarkMode ? Colors.grey[600]! : Colors.grey[300]!;
       }
     }
     
     // No booking - available border
-    return Colors.grey[300]!;
+    return isDarkMode ? Colors.grey[600]! : Colors.grey[300]!;
   }
 
   // Get the text for a time slot
@@ -256,10 +257,10 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
   }
 
   // Get the text color for a time slot
-  Color _getTimeSlotTextColor(DateTime date, int hour, bool isAvailable) {
+  Color _getTimeSlotTextColor(DateTime date, int hour, bool isAvailable, bool isDarkMode) {
     if (!isAvailable) {
       // Outside business hours - darker red
-      return Colors.red[700]!;
+      return isDarkMode ? Colors.red[200]! : Colors.red[700]!;
     }
     
     final booking = _getBookingForTimeSlot(date, hour);
@@ -268,18 +269,18 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
       switch (booking.status) {
         case 'PENDING':
           // Pending - dark yellow
-          return Colors.yellow[800]!;
+          return isDarkMode ? Colors.yellow[200]! : Colors.yellow[800]!;
         case 'COMPLETE':
           // Complete - dark blue
-          return Colors.blue[800]!;
+          return isDarkMode ? Colors.blue[200]! : Colors.blue[800]!;
         default:
           // Other status - dark gray
-          return Colors.grey[700]!;
+          return isDarkMode ? Colors.white70! : Colors.grey[700]!;
       }
     }
     
     // No booking - available text color
-    return Colors.grey[700]!;
+    return isDarkMode ? Colors.white70! : Colors.grey[700]!;
   }
 
   String _getDayName(DateTime date) {
@@ -339,10 +340,13 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return ChangeNotifierProvider.value(
       value: _bookingViewModel,
       child: Scaffold(
-        backgroundColor: Colors.grey[50],
+        backgroundColor: isDarkMode ? const Color(0xFF121212) : Colors.grey[50],
         body: SafeArea(
           child: Column(
             children: [
@@ -420,38 +424,38 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios, size: 16),
+                      icon: Icon(Icons.arrow_back_ios, size: 16, color: isDarkMode ? Colors.white70 : Colors.black87),
                       onPressed: _goToPreviousWeek,
                     ),
                     Column(
                       children: [
                         Text(
                           'Tuần ${_getWeekNumber(_currentWeekStart)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            color: isDarkMode ? Colors.white70 : Colors.black87,
                           ),
                         ),
                         Text(
                           '${_getDateString(_currentWeekStart)} - ${_getDateString(_currentWeekStart.add(const Duration(days: 6)))}',
                           style: TextStyle(
                             fontSize: 14,
-                            color: Colors.grey[600],
+                            color: isDarkMode ? Colors.white54 : Colors.grey[600],
                           ),
                         ),
                         Text(
                           '${_getMonthYearString(_currentWeekStart)}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[500],
+                            color: isDarkMode ? Colors.white38 : Colors.grey[500],
                             fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
                     ),
                     IconButton(
-                      icon: const Icon(Icons.arrow_forward_ios, size: 16),
+                      icon: Icon(Icons.arrow_forward_ios, size: 16, color: isDarkMode ? Colors.white70 : Colors.black87),
                       onPressed: _goToNextWeek,
                     ),
                   ],
@@ -466,10 +470,10 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
                     // Always show the main field name
                     Text(
                       widget.field.fieldName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
-                        color: Colors.black87,
+                        color: isDarkMode ? Colors.white : Colors.black87,
                         height: 1.2,
                       ),
                       textAlign: TextAlign.center,
@@ -533,11 +537,11 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
                               valueColor: AlwaysStoppedAnimation<Color>(const Color(0xFF7FD957)),
                             ),
                             const SizedBox(height: 16),
-                            const Text(
+                            Text(
                               'Đang tải dữ liệu đặt sân...',
                               style: TextStyle(
                                 fontSize: 16,
-                                color: Colors.grey,
+                                color: isDarkMode ? Colors.white54 : Colors.grey,
                               ),
                             ),
                           ],
@@ -606,10 +610,10 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: isDarkMode ? Colors.black.withOpacity(0.3) : Colors.black.withOpacity(0.05),
                         blurRadius: 10,
                         offset: const Offset(0, -3),
                       ),
@@ -658,6 +662,9 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
   }
 
   Widget _buildDaysHeader() {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Row(
       children: [
         // Empty top-left cell
@@ -682,7 +689,7 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: isToday ? const Color(0xFF7FD957) : Colors.grey[600],
+                    color: isToday ? const Color(0xFF7FD957) : (isDarkMode ? Colors.white54 : Colors.grey[600]),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -697,7 +704,7 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: isToday ? Colors.white : Colors.black87,
+                      color: isToday ? Colors.white : (isDarkMode ? Colors.white : Colors.black87),
                     ),
                   ),
                 ),
@@ -710,6 +717,9 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
   }
 
   Widget _buildTimeSlotsGrid() {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Column(
       children: List.generate(24, (hourIndex) {
         return Row(
@@ -721,9 +731,9 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
               alignment: Alignment.center,
               child: Text(
                 '$hourIndex:00',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: Colors.black87,
+                  color: isDarkMode ? Colors.white70 : Colors.black87,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -738,10 +748,10 @@ class _FieldCalendarScreenState extends State<FieldCalendarScreen> {
               
               // Get booking information for this slot
               final booking = _getBookingForTimeSlot(date, hourIndex);
-              final slotColor = _getTimeSlotColor(date, hourIndex, isAvailable);
-              final borderColor = _getTimeSlotBorderColor(date, hourIndex, isAvailable);
+              final slotColor = _getTimeSlotColor(date, hourIndex, isAvailable, isDarkMode);
+              final borderColor = _getTimeSlotBorderColor(date, hourIndex, isAvailable, isDarkMode);
               final slotText = _getTimeSlotText(date, hourIndex, isAvailable);
-              final textColor = _getTimeSlotTextColor(date, hourIndex, isAvailable);
+              final textColor = _getTimeSlotTextColor(date, hourIndex, isAvailable, isDarkMode);
               
               return GestureDetector(
                 onTap: isAvailable && booking == null ? () {
