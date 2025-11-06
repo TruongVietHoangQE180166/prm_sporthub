@@ -950,12 +950,12 @@ class _FindTeamScreenContentState extends State<FindTeamScreenContent>
                   const SizedBox(height: 16),
                   
                   // Contact information
-                  const Text(
+                  Text(
                     'Thông tin liên hệ:',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1019,12 +1019,12 @@ class _FindTeamScreenContentState extends State<FindTeamScreenContent>
                   const SizedBox(height: 16),
                   
                   // Participants section title
-                  const Text(
+                  Text(
                     'Người tham gia:',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black87,
+                      color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 8),

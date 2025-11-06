@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../models/user_voucher_model.dart';
+import '../../view_models/theme_view_model.dart';
 
 class VoucherSelectionSection extends StatefulWidget {
   final bool isExpanded;
@@ -63,6 +65,9 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
@@ -70,15 +75,22 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Colors.white,
-            Colors.grey[50]!,
-          ],
+          colors: isDarkMode
+              ? [
+                  const Color(0xFF1E1E1E),
+                  const Color(0xFF2A2A2A),
+                ]
+              : [
+                  Colors.white,
+                  Colors.grey[50]!,
+                ],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: isDarkMode
+                ? Colors.black.withOpacity(0.3)
+                : Colors.black.withOpacity(0.08),
             blurRadius: 20,
             offset: const Offset(0, 4),
             spreadRadius: 0,
@@ -106,23 +118,25 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.3),
+                      color: isDarkMode
+                          ? Colors.white.withOpacity(0.2)
+                          : Colors.white.withOpacity(0.3),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.local_offer_rounded,
-                      color: Colors.white,
+                      color: isDarkMode ? Colors.white.withOpacity(0.9) : Colors.white,
                       size: 24,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Voucher giảm giá',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: isDarkMode ? Colors.white : Colors.white,
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -148,14 +162,18 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                                     .withOpacity(0.1)
                                 : Colors.orange
                                     .withOpacity(0.1))
-                            : Colors.grey[100],
+                            : (isDarkMode
+                                ? const Color(0xFF3A3A3A)
+                                : Colors.grey[100]),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: widget.selectedVoucher != null
                               ? (widget.isVoucherApplied
                                   ? const Color(0xFF7FD957)
                                   : Colors.orange)
-                              : Colors.grey[300]!,
+                              : (isDarkMode
+                                  ? Colors.grey[600]!
+                                  : Colors.grey[300]!),
                           width: 2,
                         ),
                       ),
@@ -169,7 +187,9 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                                   ? (widget.isVoucherApplied
                                       ? const Color(0xFF7FD957)
                                       : Colors.orange)
-                                  : Colors.grey[400],
+                                  : (isDarkMode
+                                      ? Colors.grey[600]
+                                      : Colors.grey[400]),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Icon(
@@ -197,7 +217,9 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                                         ? (widget.isVoucherApplied
                                             ? const Color(0xFF6BC942)
                                             : Colors.orange[700])
-                                        : Colors.grey[800],
+                                        : (isDarkMode
+                                            ? Colors.white
+                                            : Colors.grey[800]),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -209,7 +231,9 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                                       : widget.getVoucherEligibilityMessage(),
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Colors.grey[600],
+                                    color: isDarkMode
+                                        ? Colors.white70
+                                        : Colors.grey[600],
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -221,7 +245,9 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                             widget.isExpanded
                                 ? Icons.keyboard_arrow_up_rounded
                                 : Icons.keyboard_arrow_down_rounded,
-                            color: Colors.grey[600],
+                            color: isDarkMode
+                                ? Colors.white70
+                                : Colors.grey[600],
                             size: 28,
                           ),
                         ],
@@ -297,27 +323,32 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
   }
 
   Widget _buildVoucherSelectionSection() {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     if (widget.isLoadingVouchers) {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(
+            color: isDarkMode ? Colors.grey[600]! : Colors.grey[200]!
+          ),
         ),
-        child: const Column(
+        child: Column(
           children: [
             Text(
               'Đang tải voucher...',
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey,
+                color: isDarkMode ? Colors.white70 : Colors.grey,
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF7FD957)),
+                valueColor: AlwaysStoppedAnimation<Color>(const Color(0xFF7FD957)),
               ),
             ),
           ],
@@ -329,9 +360,11 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(
+            color: isDarkMode ? Colors.grey[600]! : Colors.grey[200]!
+          ),
         ),
         child: Column(
           children: [
@@ -359,31 +392,33 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(
+            color: isDarkMode ? Colors.grey[600]! : Colors.grey[200]!
+          ),
         ),
-        child: const Column(
+        child: Column(
           children: [
             Icon(
               Icons.local_offer_outlined,
               size: 48,
-              color: Colors.grey,
+              color: isDarkMode ? Colors.white70 : Colors.grey,
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               'Bạn không có voucher nào',
               style: TextStyle(
                 fontSize: 16,
-                color: Colors.grey,
+                color: isDarkMode ? Colors.white70 : Colors.grey,
               ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'Hãy kiểm tra lại sau hoặc đổi voucher mới',
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: isDarkMode ? Colors.white60 : Colors.grey,
               ),
             ),
           ],
@@ -403,33 +438,35 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey[200]!),
+          border: Border.all(
+            color: isDarkMode ? Colors.grey[600]! : Colors.grey[200]!
+          ),
         ),
         child: Column(
           children: [
             Icon(
               Icons.info_outline,
               size: 48,
-              color: Colors.grey[600],
+              color: isDarkMode ? Colors.white70 : Colors.grey[600],
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Không có voucher nào đủ điều kiện',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.black87,
+                color: isDarkMode ? Colors.white : Colors.black87,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Tổng tiền đơn hàng của bạn là ${_formatCurrency(originalPriceInt)}đ, chưa đạt mức tối thiểu để áp dụng voucher',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey,
+                color: isDarkMode ? Colors.white70 : Colors.grey,
               ),
             ),
           ],
@@ -440,18 +477,20 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(
+          color: isDarkMode ? Colors.grey[600]! : Colors.grey[200]!
+        ),
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Chọn một voucher để áp dụng',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              color: isDarkMode ? Colors.white : Colors.black87,
             ),
           ),
           const SizedBox(height: 16),
@@ -469,12 +508,14 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? const Color(0xFF7FD957).withOpacity(0.1)
-                        : Colors.white,
+                        : (isDarkMode ? const Color(0xFF1E1E1E) : Colors.white),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF7FD957)
-                          : Colors.grey[300]!,
+                          : (isDarkMode
+                              ? Colors.grey[600]!
+                              : Colors.grey[300]!),
                     ),
                   ),
                   child: ListTile(
@@ -485,7 +526,7 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                             isSelected ? FontWeight.w700 : FontWeight.normal,
                         color: isSelected
                             ? const Color(0xFF7FD957)
-                            : Colors.black87,
+                            : (isDarkMode ? Colors.white : Colors.black87),
                       ),
                     ),
                     subtitle: Text(
@@ -493,7 +534,7 @@ class _VoucherSelectionSectionState extends State<VoucherSelectionSection> {
                       style: TextStyle(
                         color: isSelected
                             ? const Color(0xFF7FD957)
-                            : Colors.grey[600],
+                            : (isDarkMode ? Colors.white70 : Colors.grey[600]),
                       ),
                     ),
                     trailing: isSelected

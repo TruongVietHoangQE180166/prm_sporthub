@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../view_models/theme_view_model.dart';
 
 class CustomConfirmationDialog extends StatelessWidget {
   final String title;
@@ -28,8 +30,13 @@ class CustomConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+
     return AlertDialog(
-      backgroundColor: Theme.of(context).dialogTheme.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: isDarkMode
+          ? const Color(0xFF2A2A2A)
+          : Theme.of(context).dialogTheme.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -56,7 +63,9 @@ class CustomConfirmationDialog extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Theme.of(context).textTheme.titleLarge?.color ?? Colors.white,
+                color: isDarkMode
+                    ? Colors.white
+                    : (Theme.of(context).textTheme.titleLarge?.color ?? Colors.black87),
               ),
             ),
           ),
@@ -73,7 +82,9 @@ class CustomConfirmationDialog extends StatelessWidget {
               style: TextStyle(
                 fontSize: 16,
                 height: 1.5,
-                color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white70,
+                color: isDarkMode
+                    ? Colors.white70
+                    : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black87),
               ),
             ),
           ),
@@ -97,7 +108,9 @@ class CustomConfirmationDialog extends StatelessWidget {
             cancelButtonText,
             style: TextStyle(
               fontSize: 16,
-              color: Theme.of(context).textTheme.bodyMedium?.color ?? Colors.white70,
+              color: isDarkMode
+                  ? Colors.white70
+                  : (Theme.of(context).textTheme.bodyMedium?.color ?? Colors.grey[600]!),
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../models/user_voucher_model.dart';
+import '../../view_models/theme_view_model.dart';
 
 class PricingInfoSection extends StatelessWidget {
   final int pricePerHour;
@@ -25,22 +27,27 @@ class PricingInfoSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = Provider.of<ThemeViewModel>(context);
+    final isDarkMode = themeViewModel.isDarkMode;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: isDarkMode ? const Color(0xFF2A2A2A) : Colors.grey[50],
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(
+          color: isDarkMode ? Colors.grey[600]! : Colors.grey[200]!
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Thông tin thanh toán',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Colors.black87,
+              color: isDarkMode ? Colors.white : Colors.black87,
             ),
           ),
           const SizedBox(height: 16),
@@ -49,6 +56,7 @@ class PricingInfoSection extends StatelessWidget {
             label: 'Đơn giá',
             value: '${formatCurrency(pricePerHour)}đ/giờ',
             isEmphasized: false,
+            isDarkMode: isDarkMode,
           ),
           const SizedBox(height: 12),
           // Total duration
@@ -56,6 +64,7 @@ class PricingInfoSection extends StatelessWidget {
             label: 'Tổng thời lượng',
             value: '${_calculateTotalHours(selectedTimeSlots)} giờ',
             isEmphasized: false,
+            isDarkMode: isDarkMode,
           ),
           const SizedBox(height: 12),
           // Voucher discount (only shown if a voucher is applied)
@@ -64,16 +73,22 @@ class PricingInfoSection extends StatelessWidget {
               label: 'Giảm giá',
               value: '-${calculateVoucherDiscount(selectedVoucher!)}đ',
               isEmphasized: false,
+              isDarkMode: isDarkMode,
             ),
           // Voucher info (only shown if a voucher is applied)
           if (selectedVoucher != null && isVoucherApplied)
-            _buildVoucherInfoRow(),
-          const Divider(height: 24, thickness: 1, color: Colors.grey),
+            _buildVoucherInfoRow(isDarkMode),
+          Divider(
+            height: 24,
+            thickness: 1,
+            color: isDarkMode ? Colors.grey[600] : Colors.grey
+          ),
           // Total price (emphasized)
           _buildPricingRow(
             label: 'Tổng tiền',
             value: '${calculateTotalPriceWithVoucher()}đ',
             isEmphasized: true,
+            isDarkMode: isDarkMode,
           ),
         ],
       ),
@@ -89,6 +104,7 @@ class PricingInfoSection extends StatelessWidget {
     required String label,
     required String value,
     required bool isEmphasized,
+    required bool isDarkMode,
   }) {
     return Row(
       children: [
@@ -98,7 +114,9 @@ class PricingInfoSection extends StatelessWidget {
             style: TextStyle(
               fontSize: isEmphasized ? 16 : 14,
               fontWeight: isEmphasized ? FontWeight.w700 : FontWeight.w500,
-              color: isEmphasized ? Colors.black87 : Colors.grey[700],
+              color: isEmphasized
+                  ? (isDarkMode ? Colors.white : Colors.black87)
+                  : (isDarkMode ? Colors.white70 : Colors.grey[700]),
             ),
           ),
         ),
@@ -107,7 +125,9 @@ class PricingInfoSection extends StatelessWidget {
           style: TextStyle(
             fontSize: isEmphasized ? 20 : 16,
             fontWeight: isEmphasized ? FontWeight.w800 : FontWeight.w600,
-            color: isEmphasized ? const Color(0xFF7FD957) : Colors.black87,
+            color: isEmphasized
+                ? const Color(0xFF7FD957)
+                : (isDarkMode ? Colors.white : Colors.black87),
           ),
         ),
       ],
@@ -115,7 +135,7 @@ class PricingInfoSection extends StatelessWidget {
   }
 
   // Build voucher info row
-  Widget _buildVoucherInfoRow() {
+  Widget _buildVoucherInfoRow(bool isDarkMode) {
     if (selectedVoucher == null || !isVoucherApplied) return const SizedBox.shrink();
 
     final originalPrice = calculateTotalPrice(selectedTimeSlots);
